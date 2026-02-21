@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Student: {{ student.name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-0">
+                            <i class="fas fa-user-graduate me-2"></i>{{ student.name }}
+                        </h2>
+                        <p class="mb-0 mt-2">
+                            <i class="fas fa-calendar-alt me-2"></i>Joined: 
+                            {{ student.created_at.strftime('%B %d, %Y at %H:%M') }}
+                        </p>
+                    </div>
+                    <a href="{{ url_for('admin_routes.admin_dashboard') }}" class="btn btn-light">
+                        <i class="fas fa-arrow-left me-2"></i>Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Video Progress -->
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-video me-2"></i>Video Progress
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if videos %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Video</th>
+                                <th>Status</th>
+                                <th>Watched At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for video in videos %}
+                            <tr>
+                                <td>{{ video.title }}</td>
+                                <td>
+                                    {% if video.watched %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Completed
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Not Started</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ video.watched_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No videos available.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Login History -->
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>Login History
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if login_history %}
+                <ul class="list-group">
+                    {% for activity in login_history %}
+                        <li class="list-group-item">
+                            <i class="fas fa-sign-in-alt text-success me-2"></i>
+                            {{ activity.login_time.strftime('%Y-%m-%d %H:%M') }}
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No login history</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

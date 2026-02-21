@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <!-- Profile Card -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-user-circle me-2"></i>Profile Information
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-user-circle fa-5x text-primary"></i>
+                </div>
+                <h4>{{ user.name }}</h4>
+                <p class="text-muted">
+                    <i class="fas fa-envelope me-1"></i>{{ user.email }}
+                </p>
+                <p class="text-muted">
+                    <i class="fas fa-tag me-1"></i>Role: 
+                    <span class="badge {% if user.role == 'admin' %}bg-dark{% else %}bg-primary{% endif %}">
+                        {{ user.role|title }}
+                    </span>
+                </p>
+                <hr>
+                <p class="text-muted small">
+                    <i class="fas fa-calendar-alt me-1"></i>Member since: {{ user.created_at.strftime('%B %d, %Y') }}
+                </p>
+                <p class="text-muted small">
+                    <i class="fas fa-clock me-1"></i>Last updated: {{ user.updated_at.strftime('%B %d, %Y') if user.updated_at else 'N/A' }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('routes.dashboard') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                    </a>
+                    <a href="{{ url_for('routes.change_password') }}" class="btn btn-outline-warning">
+                        <i class="fas fa-key me-2"></i>Change Password
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <!-- Account Statistics -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Account Statistics
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h3 class="text-primary">{{ user.total_videos_watched() }}</h3>
+                                <p class="mb-0 text-muted">Videos Watched</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h3 class="text-success">{{ user.completion_percentage(10) }}%</h3>
+                                <p class="mb-0 text-muted">Completion Rate</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>Recent Activity</h6>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>IP Address</th>
+                                    <th>Device</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set activities = user.login_activities|sort(attribute='login_time', reverse=true) %}
+                                {% for activity in activities[:5] %}
+                                <tr>
+                                    <td>{{ activity.login_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>{{ activity.ip_address or 'N/A' }}</td>
+                                    <td>
+                                        <small>
+                                            {% if activity.user_agent %}
+                                                {% if 'Mobile' in activity.user_agent %}
+                                                    <i class="fas fa-mobile-alt me-1"></i>
+                                                {% elif 'Windows' in activity.user_agent %}
+                                                    <i class="fab fa-windows me-1"></i>
+                                                {% elif 'Mac' in activity.user_agent %}
+                                                    <i class="fab fa-apple me-1"></i>
+                                                {% elif 'Linux' in activity.user_agent %}
+                                                    <i class="fab fa-linux me-1"></i>
+                                                {% else %}
+                                                    <i class="fas fa-globe me-1"></i>
+                                                {% endif %}
+                                                {{ activity.user_agent|truncate(30) }}
+                                            {% else %}
+                                                N/A
+                                            {% endif %}
+                                        </small>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">No login activity yet</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <small class="text-muted">Showing last 5 logins</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Progress Preview -->
+        <div class="card shadow">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-video me-2"></i>Recent Videos
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Video</th>
+                                <th>Status</th>
+                                <th>Watched At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set videos = user.video_progress|sort(attribute='watched_at', reverse=true) %}
+                            {% for progress in videos[:5] %}
+                            <tr>
+                                <td>{{ progress.video_filename|replace('_', ' ')|replace('-', ' ')|title }}</td>
+                                <td>
+                                    {% if progress.completed %}
+                                        <span class="badge bg-success">Completed</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">In Progress</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ progress.watched_at.strftime('%Y-%m-%d %H:%M') if progress.watched_at else 'Not watched' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">No video progress yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{{ url_for('routes.dashboard') }}" class="btn btn-sm btn-outline-primary">
+                    View All Videos
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 10px;
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+    font-weight: 600;
+}
+
+.badge {
+    padding: 0.5em 0.75em;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.btn-outline-primary, .btn-outline-warning {
+    border-width: 2px;
+}
+
+.btn-outline-primary:hover, .btn-outline-warning:hover {
+    transform: translateY(-2px);
+    transition: transform 0.2s ease;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+    border: 1px solid #dee2e6;
+}
+</style>
+{% endblock %}

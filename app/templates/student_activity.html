@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.name }} - Activity{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card {% if student.is_blocked %}bg-danger{% else %}bg-info{% endif %} text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="mb-0">
+                            <i class="fas fa-user-graduate me-2"></i>{{ student.name }}
+                        </h2>
+                        <p class="mb-0 mt-2">
+                            <i class="fas fa-calendar-alt me-2"></i>Joined: {{ student.created_at.strftime('%B %d, %Y at %H:%M') }}
+                        </p>
+                        {% if student.is_blocked %}
+                        <p class="mb-0 mt-2">
+                            <i class="fas fa-ban me-2"></i>Blocked: {{ student.blocked_at.strftime('%B %d, %Y at %H:%M') }}
+                            <br>Reason: {{ student.block_reason }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <a href="{{ url_for('admin_routes.manage_students') }}" class="btn btn-light me-2">
+                            <i class="fas fa-arrow-left me-2"></i>Back
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h6>Total Logins</h6>
+                <h3>{{ total_logins }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h6>Avg. Logins/Day</h6>
+                <h3>{{ avg_logins_per_day }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h6>Videos Watched</h6>
+                <h3>{{ student.total_videos_watched() }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h6>Completion %</h6>
+                <h3>{{ student.completion_percentage(videos|length) }}%</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Login History -->
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>Login History
+                </h5>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                {% if login_history %}
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>IP Address</th>
+                            <th>Browser</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for activity in login_history %}
+                        <tr>
+                            <td>{{ activity.login_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ activity.ip_address or 'N/A' }}</td>
+                            <td>
+                                <small>
+                                    {% if activity.user_agent %}
+                                        {{ activity.user_agent|truncate(30) }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted">No login history</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Video Progress -->
+    <div class="col-md-6">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-video me-2"></i>Video Progress
+                </h5>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                {% if videos %}
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Video</th>
+                            <th>Status</th>
+                            <th>Watched At</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for video in videos %}
+                        <tr>
+                            <td>{{ video.title }}</td>
+                            <td>
+                                {% if video.watched %}
+                                    <span class="badge bg-success">✓</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">✗</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ video.watched_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted">No videos available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg border-0 rounded-lg mt-5">
+            <div class="card-header bg-primary text-white text-center py-4">
+                <h3 class="mb-0">
+                    <i class="fas fa-graduation-cap me-2"></i>LMS Login
+                </h3>
+            </div>
+            <div class="card-body p-4">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <p class="text-muted text-center mb-4">
+                    Enter your credentials to access the platform
+                </p>
+                
+                <form method="POST" action="{{ url_for('routes.login') }}">
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control" id="name" name="name" 
+                               placeholder="Username" required autofocus>
+                        <label for="name">Username</label>
+                    </div>
+                    
+                    <div class="form-floating mb-3">
+                        <input type="password" class="form-control" id="password" name="password" 
+                               placeholder="Password" required>
+                        <label for="password">Password</label>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center py-3">
+                <div class="small mb-2">
+                    <a href="{{ url_for('admin_routes.admin_login') }}" class="text-primary">
+                        <i class="fas fa-user-shield me-1"></i>Admin Login →
+                    </a>
+                </div>
+                <div class="alert alert-info py-2 mb-0">
+                    <i class="fas fa-info-circle me-1"></i>
+                    <small>Accounts are created by administrators only. No public registration.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

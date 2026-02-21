@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Create User{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-plus me-2"></i>Create New User
+                </h4>
+            </div>
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <form method="POST" action="{{ url_for('admin_routes.create_user') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Username *</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                        <small class="text-muted">This will be the user's login username</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email *</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                        <small class="text-muted">Valid email address required</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="role" class="form-label">Role</label>
+                        <select class="form-select" id="role" name="role">
+                            <option value="student" selected>Student</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Password Option *</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="password_option" id="auto_password" value="auto" checked>
+                            <label class="form-check-label" for="auto_password">
+                                Auto-generate password (recommended)
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="password_option" id="manual_password" value="manual">
+                            <label class="form-check-label" for="manual_password">
+                                Set password manually
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3" id="manual_password_field" style="display: none;">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="text" class="form-control" id="password" name="password">
+                        <small class="text-muted">Minimum 6 characters. User will need this to login.</small>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> Users can change their password after logging in.
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-2"></i>Create User
+                        </button>
+                        <a href="{{ url_for('admin_routes.manage_users') }}" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const autoRadio = document.getElementById('auto_password');
+    const manualRadio = document.getElementById('manual_password');
+    const manualField = document.getElementById('manual_password_field');
+    const passwordInput = document.getElementById('password');
+    
+    function togglePasswordField() {
+        if (manualRadio.checked) {
+            manualField.style.display = 'block';
+            passwordInput.required = true;
+        } else {
+            manualField.style.display = 'none';
+            passwordInput.required = false;
+        }
+    }
+    
+    autoRadio.addEventListener('change', togglePasswordField);
+    manualRadio.addEventListener('change', togglePasswordField);
+    
+    // Form validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        
+        if (!name) {
+            e.preventDefault();
+            alert('Username is required');
+            return;
+        }
+        
+        if (!email) {
+            e.preventDefault();
+            alert('Email is required');
+            return;
+        }
+        
+        if (manualRadio.checked) {
+            const password = passwordInput.value.trim();
+            if (password.length < 6) {
+                e.preventDefault();
+                alert('Password must be at least 6 characters long');
+                return;
+            }
+        }
+    });
+});
+</script>
+
+<style>
+.form-check {
+    margin-bottom: 8px;
+}
+.alert {
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+</style>
+{% endblock %}

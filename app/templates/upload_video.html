@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Video{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-upload me-2"></i>Upload New Video Lesson
+                </h4>
+            </div>
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <form method="POST" enctype="multipart/form-data" action="{{ url_for('admin_routes.upload_video') }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Video Title</label>
+                        <input type="text" class="form-control" id="title" name="title" required>
+                        <small class="text-muted">Enter a descriptive title for the lesson</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description (Optional)</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="video" class="form-label">Select Video File</label>
+                        <input type="file" class="form-control" id="video" name="video" 
+                               accept="video/mp4,video/webm,video/ogg,video/quicktime" required>
+                        <small class="text-muted">Supported formats: MP4, WebM, OGG, MOV, AVI (Max: 500MB)</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="progress" style="height: 30px; display: none;" id="upload-progress">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" style="width: 0%;" id="progress-bar">0%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="upload-btn">
+                            <i class="fas fa-cloud-upload-alt me-2"></i>Upload Video
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Existing Videos -->
+        <div class="card shadow mt-4">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Current Videos
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Filename</th>
+                                <th>Size</th>
+                                <th>Uploaded</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for video in videos %}
+                            <tr>
+                                <td>
+                                    <i class="fas fa-video me-2 text-primary"></i>
+                                    {{ video.filename }}
+                                </td>
+                                <td>{{ video.size }}</td>
+                                <td>{{ video.modified }}</td>
+                                <td>
+                                    <a href="{{ url_for('static', filename='videos/' + video.filename) }}" 
+                                       class="btn btn-sm btn-outline-success" target="_blank">
+                                        <i class="fas fa-play"></i> Preview
+                                    </a>
+                                    <a href="{{ url_for('admin_routes.delete_video', filename=video.filename) }}" 
+                                       class="btn btn-sm btn-outline-danger"
+                                       onclick="return confirm('Delete this video?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Show upload progress
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const fileInput = document.getElementById('video');
+        if (fileInput.files.length > 0) {
+            const fileSize = fileInput.files[0].size / 1024 / 1024; // in MB
+            if (fileSize > 500) {
+                e.preventDefault();
+                alert('File too large! Maximum size is 500MB.');
+            } else {
+                document.getElementById('upload-progress').style.display = 'block';
+                document.getElementById('upload-btn').disabled = true;
+                document.getElementById('upload-btn').innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Uploading...';
+            }
+        }
+    });
+</script>
+{% endblock %}
